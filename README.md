@@ -38,3 +38,5 @@ dotnet run --project tests/Translator.Check -- --live
 ## Öğrenci
 
 Uğur Metin Karabulut
+
+Öğrenci numarası: 250541103
