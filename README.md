@@ -24,7 +24,11 @@ Altı dil seçilebilir. Metin 500 UTF-8 baytına kadar kabul edilir. Beklerken y
 
 ## Ekran görüntüleri
 
-Windows'ta alınacak iki gerçek ekran görüntüsü: başarılı çeviri ve ağ kapalıyken gösterilen hata. Bunlar Windows doğrulamasından sonra eklenecek.
+Windows Forms üzerinde Türkçeden İngilizceye başarılı çeviri ve servise ulaşılamadığında gösterilen hata. Hata testinde yalnızca bu uygulamanın bağlantısı engellendi.
+
+![Başarılı Türkçe–İngilizce çeviri](docs/screenshots/ceviri-basarili.png)
+
+![Bağlantı hatası](docs/screenshots/ceviri-ag-hatasi.png)
 
 ## Kontrol ve kısa anlatım
 
