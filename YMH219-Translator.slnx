@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Translator.Core/Translator.Core.csproj" />
+  <Project Path="src/Translator.App/Translator.App.csproj" />
+  <Project Path="tests/Translator.Check/Translator.Check.csproj" />
+</Solution>
