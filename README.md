@@ -35,6 +35,16 @@ dotnet run --project tests/Translator.Check -- --live
 
 İlk komut ağ kullanmadan geçerli/hatalı girdiyi, zaman aşımını, HTTP ve JSON hatalarını test eder. İkinci komut yalnızca “Good morning.” örneğini gerçek API'ye gönderir. Form girdileri alır; `CeviriServisi.CevirAsync` önce girdi kontrolü yapar, sonra sorguyu kodlar ve `HttpClient` ile gönderir. JSON içindeki `responseData.translatedText` formdaki sonuç kutusuna yazılır. Beklerken `await` arayüzü engellemez.
 
+### Kodda izleyeceğim sıra
+
+1. `CeviriFormu.CevirTiklandi` seçilen dilleri ve metni alır, düğmeyi kapatır.
+2. `CeviriServisi.CevirAsync` girdiyi kontrol eder, `await istemci.GetAsync` ile sonucu bekler ve JSON içinden çeviriyi alır.
+3. Form sonucu yahut hata mesajını gösterir. `finally` hem başarıda hem hatada düğmeyi açar.
+
+Örnek küçük değişiklik: `Diller` listesine yeni dil eklersem formdaki iki menü de aynı listeyi kullandığından otomatik güncellenir. Girdi hatası için iki tarafta aynı dili seçip tekrar deneyebilirim.
+
+Kaynak kod, açıklama ve testler yapay zekâ yardımıyla hazırlandı.
+
 ## Öğrenci
 
 Uğur Metin Karabulut

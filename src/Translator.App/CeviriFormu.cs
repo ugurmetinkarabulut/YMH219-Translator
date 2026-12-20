@@ -5,6 +5,7 @@ namespace Translator.App;
 
 public sealed class CeviriFormu : Form
 {
+    private readonly CeviriServisi servis;
     private readonly ComboBox kaynak = DilSecici("Kaynak dil");
     private readonly ComboBox hedef = DilSecici("Hedef dil");
     private readonly TextBox girdi = MetinKutusu("Çevrilecek metin");
@@ -15,6 +16,7 @@ public sealed class CeviriFormu : Form
 
     public CeviriFormu(CeviriServisi servis)
     {
+        this.servis = servis;
         Text = "YMH219 | Çok Dilli Çeviri";
         ClientSize = new Size(720, 590);
         MinimumSize = new Size(535, 520);
@@ -44,19 +46,24 @@ public sealed class CeviriFormu : Form
         duzen.Controls.Add(durum, 0, 8);
         Controls.Add(duzen);
 
-        kaynak.Items.AddRange(CeviriServisi.Diller.Cast<object>().ToArray());
-        hedef.Items.AddRange(CeviriServisi.Diller.Cast<object>().ToArray());
+        foreach (Dil dil in CeviriServisi.Diller)
+        {
+            kaynak.Items.Add(dil);
+            hedef.Items.Add(dil);
+        }
         kaynak.SelectedIndex = 0;
         hedef.SelectedIndex = 1;
         cikti.ReadOnly = true;
         girdi.TextChanged += (_, _) => sayac.Text = $"{Encoding.UTF8.GetByteCount(girdi.Text.Trim())} / {CeviriServisi.EnCokBayt} bayt";
-        cevir.Click += async (_, _) => await CevirAsync(servis);
+        cevir.Click += CevirTiklandi;
         Shown += (_, _) => girdi.Focus();
     }
 
-    private async Task CevirAsync(CeviriServisi servis)
+    private async void CevirTiklandi(object? sender, EventArgs e)
     {
-        if (kaynak.SelectedItem is not Dil ilk || hedef.SelectedItem is not Dil ikinci) return;
+        Dil? ilk = kaynak.SelectedItem as Dil;
+        Dil? ikinci = hedef.SelectedItem as Dil;
+        if (ilk == null || ikinci == null) return;
 
         // Düğme geçici kilitlenir; await sırasında mesaj döngüsü çalışmaya devam eder.
         cevir.Enabled = false;

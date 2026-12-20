@@ -5,29 +5,52 @@ using System.Text.Json.Serialization;
 
 namespace Translator.Core;
 
-public sealed record Dil(string Kod, string Ad)
+public sealed class Dil
 {
-    public override string ToString() => Ad;
+    public string Kod { get; }
+    public string Ad { get; }
+
+    public Dil(string kod, string ad)
+    {
+        Kod = kod;
+        Ad = ad;
+    }
+
+    public override string ToString()
+    {
+        return Ad;
+    }
 }
 
-public sealed class CeviriHatasi(string message, Exception? inner = null) : Exception(message, inner);
+public sealed class CeviriHatasi : Exception
+{
+    public CeviriHatasi(string mesaj, Exception? neden = null) : base(mesaj, neden)
+    {
+    }
+}
 
-public sealed class CeviriServisi(HttpClient istemci)
+public sealed class CeviriServisi
 {
     public const int EnCokBayt = 500;
+    private readonly HttpClient istemci;
 
-    public static IReadOnlyList<Dil> Diller { get; } = Array.AsReadOnly<Dil>(
-    [
-        new("tr", "Türkçe"), new("en", "İngilizce"), new("de", "Almanca"),
-        new("fr", "Fransızca"), new("es", "İspanyolca"), new("it", "İtalyanca")
-    ]);
+    public CeviriServisi(HttpClient istemci)
+    {
+        this.istemci = istemci;
+    }
+
+    public static IReadOnlyList<Dil> Diller { get; } = Array.AsReadOnly(new[]
+    {
+        new Dil("tr", "Türkçe"), new Dil("en", "İngilizce"), new Dil("de", "Almanca"),
+        new Dil("fr", "Fransızca"), new Dil("es", "İspanyolca"), new Dil("it", "İtalyanca")
+    });
 
     public async Task<string> CevirAsync(string metin, string kaynak, string hedef, CancellationToken iptal = default)
     {
         metin = metin.Trim();
         if (metin.Length == 0) throw new CeviriHatasi("Çevrilecek bir metin yazın.");
         if (kaynak == hedef) throw new CeviriHatasi("Kaynak ve hedef dil farklı olmalıdır.");
-        if (!Diller.Any(dil => dil.Kod == kaynak) || !Diller.Any(dil => dil.Kod == hedef))
+        if (!DilGecerliMi(kaynak) || !DilGecerliMi(hedef))
             throw new CeviriHatasi("Listeden geçerli diller seçin.");
         if (Encoding.UTF8.GetByteCount(metin) > EnCokBayt)
             throw new CeviriHatasi("Metin 500 UTF-8 baytını aşamaz. Metni kısaltın.");
@@ -47,9 +70,9 @@ public sealed class CeviriServisi(HttpClient istemci)
 
             string json = await yanit.Content.ReadAsStringAsync(iptal).ConfigureAwait(false);
             var sonuc = JsonSerializer.Deserialize<ServisYaniti>(json);
-            if (sonuc?.Durum is 429 or 403)
+            if (sonuc != null && (sonuc.Durum == 429 || sonuc.Durum == 403))
                 throw new CeviriHatasi("Servis isteği sınırlandırdı. Daha sonra yeniden deneyin.");
-            if (sonuc?.Durum != 200 || string.IsNullOrWhiteSpace(sonuc.Veri?.Ceviri))
+            if (sonuc == null || sonuc.Durum != 200 || string.IsNullOrWhiteSpace(sonuc.Veri?.Ceviri))
                 throw new CeviriHatasi("Servis kullanılabilir bir çeviri döndürmedi.");
 
             return WebUtility.HtmlDecode(sonuc.Veri.Ceviri);
@@ -66,6 +89,16 @@ public sealed class CeviriServisi(HttpClient istemci)
         {
             throw new CeviriHatasi("Çeviri servisinin yanıtı okunamadı.", ex);
         }
+    }
+
+    private static bool DilGecerliMi(string kod)
+    {
+        foreach (Dil dil in Diller)
+        {
+            if (dil.Kod == kod) return true;
+        }
+
+        return false;
     }
 
     private sealed class ServisYaniti
